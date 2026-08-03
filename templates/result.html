@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Prediction Result</title>
+
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div class="hero">
+
+        <div class="hero-left">
+
+            <span class="badge">
+
+                Prediction Complete
+
+            </span>
+
+            <h1>
+
+                FLWCO Prediction Report
+
+            </h1>
+
+            <p>
+
+                Federated Learning simulation completed successfully.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="container">
+
+        <div class="result">
+
+            {% if prediction==1 %}
+
+            <h1 style="color:#C62828;">
+
+                ⚠ DIABETIC
+
+            </h1>
+
+            {% else %}
+
+            <h1 style="color:#2E7D32;">
+
+                ✔ NON-DIABETIC
+
+            </h1>
+
+            {% endif %}
+
+            <br>
+
+            <h2>
+
+                Probability
+
+            </h2>
+
+            <h1>
+
+                {{ probability }} %
+
+            </h1>
+
+            <br>
+
+            <a href="/">
+
+                <button class="predict-btn">
+
+                    Predict Another Patient
+
+                </button>
+
+            </a>
+
+        </div>
+
+        <br>
+
+        <div class="card">
+
+            <h2>
+
+                Global Models
+
+            </h2>
+
+            <br>
+
+            <div class="models">
+
+                {% for model,data in models.items() %}
+
+                <div class="model-card">
+
+                    <h4>
+
+                        {{ model }}
+
+                    </h4>
+
+                    <p>
+
+                        Probability
+
+                    </p>
+
+                    <div class="weight">
+
+                        {{ "%.3f"|format(data.probability) }}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <div class="card">
+
+            <h2>
+
+                Final WCO Weights
+
+            </h2>
+
+            <br>
+
+            <table style="width:100%;font-size:18px;">
+
+                <tr>
+
+                    <th align="left">
+
+                        Classifier
+
+                    </th>
+
+                    <th align="right">
+
+                        Weight
+
+                    </th>
+
+                </tr>
+
+                {% for model,weight in weights.items() %}
+
+                <tr>
+
+                    <td>
+
+                        {{ model }}
+
+                    </td>
+
+                    <td align="right">
+
+                        {{ "%.4f"|format(weight) }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
