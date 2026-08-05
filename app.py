@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, url_for
+from flask import Flask, render_template, request, session
 
 from pathlib import Path
 
@@ -29,6 +29,50 @@ server = FederatedServer(clients)
 
 summary = load_model_summary(BASE_DIR / "model_summary.csv")
 performance_scores = compute_metric_scores(summary)
+
+
+# =====================================================
+# Heart Disease Risk Assessment
+# =====================================================
+def calculate_heart_risk(diabetes_probability, age, bmi, hypertension):
+
+    # Age Factor
+    if age < 40:
+        age_factor = 20
+    elif age < 60:
+        age_factor = 60
+    else:
+        age_factor = 100
+
+    # BMI Factor
+    if bmi < 25:
+        bmi_factor = 20
+    elif bmi < 30:
+        bmi_factor = 60
+    else:
+        bmi_factor = 100
+
+    # Hypertension Factor
+    hypertension_factor = 100 if hypertension == 1 else 0
+
+    # Heart Risk Score
+    heart_score = (
+        0.6 * diabetes_probability +
+        0.2 * age_factor +
+        0.1 * bmi_factor +
+        0.1 * hypertension_factor
+    )
+
+    heart_score = max(0, min(heart_score, 100))
+
+    if heart_score < 40:
+        heart_risk = "Low"
+    elif heart_score < 70:
+        heart_risk = "Moderate"
+    else:
+        heart_risk = "High"
+
+    return round(heart_score, 2), heart_risk
 
 
 @app.route("/")
@@ -64,13 +108,14 @@ def result():
     patient = session["patient"]
 
     feature_vector = [
-        
+
         patient["gender"],
         patient["age"],
         patient["hypertension"],
         patient["heart_disease"],
         patient["smoking_history"],
         patient["bmi"],
+        patient["HbA1c_level"],
         patient["blood_glucose_level"]
 
     ]
@@ -80,7 +125,7 @@ def result():
     for i in range(NUM_ROUNDS):
 
         server.run_round(
-            rounds=i+1,
+            rounds=i + 1,
             sample_index=i % len(clients[0].features)
         )
 
@@ -98,23 +143,35 @@ def result():
 
     global_models = aggregate_predictions(
 
-        [{"probabilities":p} for p in client_outputs]
+        [{"probabilities": p} for p in client_outputs]
 
     )["global_models"]
 
     probabilities = {
 
-        model:global_models[model]["probability"]
+        model: global_models[model]["probability"]
 
         for model in global_models
 
     }
 
-    probability,prediction = compute_weighted_prediction(
+    probability, prediction = compute_weighted_prediction(
 
         probabilities,
         final_weights
 
+    )
+
+    # =====================================================
+    # Heart Disease Risk Calculation
+    # =====================================================
+    diabetes_probability = probability * 100
+
+    heart_score, heart_risk = calculate_heart_risk(
+        diabetes_probability,
+        patient["age"],
+        patient["bmi"],
+        patient["hypertension"]
     )
 
     return render_template(
@@ -123,11 +180,15 @@ def result():
 
         prediction=prediction,
 
-        probability=round(probability*100,2),
+        probability=round(diabetes_probability, 2),
 
         weights=final_weights,
 
-        models=global_models
+        models=global_models,
+
+        heart_score=heart_score,
+
+        heart_risk=heart_risk
 
     )
 

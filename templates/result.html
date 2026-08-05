@@ -90,9 +90,49 @@
             </a>
 
         </div>
+<br>
+        <div class="card">
 
-        <br>
+<h2>Heart Disease Risk Assessment</h2>
 
+<br>
+
+<h1>
+
+{{ heart_score }} %
+
+</h1>
+
+<br>
+
+{% if heart_risk=="Low" %}
+
+<h2 style="color:green;">
+
+🟢 Low Risk
+
+</h2>
+
+{% elif heart_risk=="Moderate" %}
+
+<h2 style="color:orange;">
+
+🟠 Moderate Risk
+
+</h2>
+
+{% else %}
+
+<h2 style="color:red;">
+
+🔴 High Risk
+
+</h2>
+
+{% endif %}
+
+</div>
+<br>
         <div class="card">
 
             <h2>
