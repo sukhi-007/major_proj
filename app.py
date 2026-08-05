@@ -64,14 +64,13 @@ def result():
     patient = session["patient"]
 
     feature_vector = [
-
+        
         patient["gender"],
         patient["age"],
         patient["hypertension"],
         patient["heart_disease"],
         patient["smoking_history"],
         patient["bmi"],
-        patient["HbA1c_level"],
         patient["blood_glucose_level"]
 
     ]
